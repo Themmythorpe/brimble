@@ -1,0 +1,23 @@
+{
+  "name": "@brimble-takehome/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "test": "tsx --test src/caddy.test.ts"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^9.0.3",
+    "better-sqlite3": "^11.9.1",
+    "fastify": "^5.2.2",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.14.1",
+    "tsx": "^4.19.3",
+    "typescript": "~5.8.3"
+  }
+}

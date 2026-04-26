@@ -1,0 +1,17 @@
+{
+	admin off
+}
+
+:80 {
+	route {
+		handle_path /api/* {
+			reverse_proxy api:4000
+		}
+		import /etc/caddy/dynamic/routing.caddy
+		handle {
+			root * /srv
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}

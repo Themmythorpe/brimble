@@ -1,0 +1,52 @@
+services:
+  buildkit:
+    image: moby/buildkit:latest
+    privileged: true
+    command:
+      - --addr
+      - tcp://0.0.0.0:1234
+    networks:
+      - platform
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATA_DIR: /data
+      BUILDKIT_HOST: tcp://buildkit:1234
+      DOCKER_NETWORK: brimble_platform
+      CADDY_DYNAMIC_DIR: /caddy-dynamic
+      CADDY_CONTAINER_NAME: brimble-caddy
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - brimble_data:/data
+      - caddy_dynamic:/caddy-dynamic
+    depends_on:
+      - buildkit
+      - caddy
+    networks:
+      - platform
+
+  caddy:
+    build:
+      context: .
+      dockerfile: docker/caddy.Dockerfile
+    container_name: brimble-caddy
+    ports:
+      - "${BRIMBLE_HTTP_PORT:-8080}:80"
+    volumes:
+      - caddy_dynamic:/etc/caddy/dynamic
+    networks:
+      - platform
+
+networks:
+  platform:
+    name: brimble_platform
+
+volumes:
+  brimble_data: {}
+  caddy_dynamic: {}
